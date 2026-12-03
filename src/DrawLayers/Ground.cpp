@@ -36,8 +36,9 @@ bool Ground::init() {
 
 void Ground::draw(const cocos2d::CCRect& visibleRect) {
     auto editor = getDrawGridLayer()->m_editorLayer;
+
     if (editor->m_playbackMode == PlaybackMode::Not || editor->m_gameState.m_isFreeMode ||
-        editor->m_player1->isInBasicMode()  || !editor->m_gameState.m_isDualMode) {
+        (editor->m_player1->isInBasicMode() && !editor->m_gameState.m_isDualMode)) {
         return;
     }
  

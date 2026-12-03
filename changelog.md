@@ -1,3 +1,6 @@
+# 2.0.0
+- Fix ground not showing during playtest
+
 # 2.0.0-beta.3
 - Fix some rendering issues
 
