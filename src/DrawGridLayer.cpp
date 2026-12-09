@@ -143,10 +143,28 @@ void DrawHandler::draw() {
     glGetIntegerv(GL_BLEND_DST_ALPHA, &oldDstAlpha);
     glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &oldArrayBuffer);
 
-    std::array<GLint, 4> oldAttribStates{};
+    struct AttribState {
+        GLint enabled;
+        GLint buffer;
+        GLint size;
+        GLint type;
+        GLint normalized;
+        GLint stride;
+        void* pointer;
+    };
 
-    for (GLuint i = 0; i < oldAttribStates.size(); ++i) {
-        glGetVertexAttribiv(i, GL_VERTEX_ATTRIB_ARRAY_ENABLED, &oldAttribStates[i]);
+    std::array<AttribState, 4> oldAttribs;
+
+    for (GLuint i = 0; i < 4; i++) {
+        auto& a = oldAttribs[i];
+
+        glGetVertexAttribiv(i, GL_VERTEX_ATTRIB_ARRAY_ENABLED, &a.enabled);
+        glGetVertexAttribiv(i, GL_VERTEX_ATTRIB_ARRAY_BUFFER_BINDING, &a.buffer);
+        glGetVertexAttribiv(i, GL_VERTEX_ATTRIB_ARRAY_SIZE, &a.size);
+        glGetVertexAttribiv(i, GL_VERTEX_ATTRIB_ARRAY_TYPE, &a.type);
+        glGetVertexAttribiv(i, GL_VERTEX_ATTRIB_ARRAY_NORMALIZED, &a.normalized);
+        glGetVertexAttribiv(i, GL_VERTEX_ATTRIB_ARRAY_STRIDE, &a.stride);
+        glGetVertexAttribPointerv(i, GL_VERTEX_ATTRIB_ARRAY_POINTER, &a.pointer);
     }
 
     m_hideInvisible = GameManager::get()->getGameVariable(GameVar::HideInvisible);
@@ -214,8 +232,13 @@ void DrawHandler::draw() {
     m_batches.clear();
     m_activeBatch = nullptr;
 
-    for (GLuint i = 0; i < oldAttribStates.size(); ++i) {
-        if (oldAttribStates[i]) {
+    for (GLuint i = 0; i < 4; i++) {
+        const auto& a = oldAttribs[i];
+
+        glBindBuffer(GL_ARRAY_BUFFER, a.buffer);
+        glVertexAttribPointer(i, a.size, a.type, a.normalized, a.stride, a.pointer);
+
+        if (a.enabled) {
             glEnableVertexAttribArray(i);
         }
         else {
