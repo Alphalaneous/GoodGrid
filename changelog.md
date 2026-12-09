@@ -1,3 +1,6 @@
+# 2.0.1
+- Fix a rendering bug for macOS and iOS
+
 # 2.0.0
 - Fix ground not showing during playtest
 

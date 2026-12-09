@@ -133,9 +133,19 @@ DrawHandler::~DrawHandler() {
 void DrawHandler::draw() {
     if (m_drawGridLayer->m_editorLayer->m_objectLayer->getScale() == 0.f) return;
 
-    GLint oldSrc, oldDst;
-    glGetIntegerv(GL_BLEND_SRC_ALPHA, &oldSrc);
-    glGetIntegerv(GL_BLEND_DST_ALPHA, &oldDst);
+    GLint oldSrcRGB, oldDstRGB;
+    GLint oldSrcAlpha, oldDstAlpha;
+
+    glGetIntegerv(GL_BLEND_SRC_RGB, &oldSrcRGB);
+    glGetIntegerv(GL_BLEND_DST_RGB, &oldDstRGB);
+    glGetIntegerv(GL_BLEND_SRC_ALPHA, &oldSrcAlpha);
+    glGetIntegerv(GL_BLEND_DST_ALPHA, &oldDstAlpha);
+
+    std::array<GLint, 4> oldAttribStates{};
+
+    for (GLuint i = 0; i < oldAttribStates.size(); ++i) {
+        glGetVertexAttribiv(i, GL_VERTEX_ATTRIB_ARRAY_ENABLED, &oldAttribStates[i]);
+    }
 
     m_hideInvisible = GameManager::get()->getGameVariable(GameVar::HideInvisible);
 
@@ -202,8 +212,20 @@ void DrawHandler::draw() {
     m_batches.clear();
     m_activeBatch = nullptr;
 
-    ccGLBlendFunc(oldSrc, oldDst);
-    glDisableVertexAttribArray(3);
+    for (GLuint i = 0; i < oldAttribStates.size(); ++i) {
+        if (oldAttribStates[i]) {
+            glEnableVertexAttribArray(i);
+        }
+        else {
+            glDisableVertexAttribArray(i);
+        }
+    }
+
+    glBlendFuncSeparate(
+        oldSrcRGB, oldDstRGB,
+        oldSrcAlpha, oldDstAlpha
+    );
+
     glBindBuffer(GL_ARRAY_BUFFER, 0);
 }
 
