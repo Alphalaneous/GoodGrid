@@ -135,11 +135,13 @@ void DrawHandler::draw() {
 
     GLint oldSrcRGB, oldDstRGB;
     GLint oldSrcAlpha, oldDstAlpha;
+    GLint oldArrayBuffer;
 
     glGetIntegerv(GL_BLEND_SRC_RGB, &oldSrcRGB);
     glGetIntegerv(GL_BLEND_DST_RGB, &oldDstRGB);
     glGetIntegerv(GL_BLEND_SRC_ALPHA, &oldSrcAlpha);
     glGetIntegerv(GL_BLEND_DST_ALPHA, &oldDstAlpha);
+    glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &oldArrayBuffer);
 
     std::array<GLint, 4> oldAttribStates{};
 
@@ -226,7 +228,7 @@ void DrawHandler::draw() {
         oldSrcAlpha, oldDstAlpha
     );
 
-    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    glBindBuffer(GL_ARRAY_BUFFER, oldArrayBuffer);
 }
 
 std::vector<alpha::grid::Vertex>& DrawHandler::batchForFunc(ccBlendFunc func) {
