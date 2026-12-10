@@ -1,3 +1,6 @@
+# 2.0.2
+- Fix restoring blending
+
 # 2.0.1
 - Fix a rendering bug for macOS and iOS
 

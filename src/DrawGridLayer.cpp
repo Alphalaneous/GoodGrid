@@ -133,14 +133,11 @@ DrawHandler::~DrawHandler() {
 void DrawHandler::draw() {
     if (m_drawGridLayer->m_editorLayer->m_objectLayer->getScale() == 0.f) return;
 
-    GLint oldSrcRGB, oldDstRGB;
-    GLint oldSrcAlpha, oldDstAlpha;
+    GLint oldSrc, oldDst;
     GLint oldArrayBuffer;
 
-    glGetIntegerv(GL_BLEND_SRC_RGB, &oldSrcRGB);
-    glGetIntegerv(GL_BLEND_DST_RGB, &oldDstRGB);
-    glGetIntegerv(GL_BLEND_SRC_ALPHA, &oldSrcAlpha);
-    glGetIntegerv(GL_BLEND_DST_ALPHA, &oldDstAlpha);
+    glGetIntegerv(GL_BLEND_SRC_ALPHA, &oldSrc);
+    glGetIntegerv(GL_BLEND_DST_ALPHA, &oldDst);
     glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &oldArrayBuffer);
 
     struct AttribState {
@@ -246,10 +243,7 @@ void DrawHandler::draw() {
         }
     }
 
-    glBlendFuncSeparate(
-        oldSrcRGB, oldDstRGB,
-        oldSrcAlpha, oldDstAlpha
-    );
+    ccGLBlendFunc(oldSrc, oldDst);
 
     glBindBuffer(GL_ARRAY_BUFFER, oldArrayBuffer);
 }
